@@ -1,65 +1,81 @@
-import Image from "next/image";
+"use client"
 
-export default function Home() {
+import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { Button } from "@/components/ui/button"
+import { Label } from "@/components/ui/label"
+import { ThemeToggle } from "@/components/theme-toggle"
+
+export default function OnboardingPage() {
+  const router = useRouter()
+  const [role, setRole] = useState("")
+  const [resume, setResume] = useState("")
+  const [isClient, setIsClient] = useState(false)
+
+  useEffect(() => {
+    setIsClient(true)
+    const savedRole = localStorage.getItem("ai_interviewer_role")
+    const savedResume = localStorage.getItem("ai_interviewer_resume")
+    if (savedRole) setRole(savedRole)
+    if (savedResume) setResume(savedResume)
+  }, [])
+
+  const handleStart = () => {
+    if (!role.trim()) return
+    localStorage.setItem("ai_interviewer_role", role)
+    localStorage.setItem("ai_interviewer_resume", resume)
+    router.push("/chat")
+  }
+
+  if (!isClient) return null // Prevent hydration mismatch
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-muted/30">
+      <div className="absolute top-4 right-4">
+        <ThemeToggle />
+      </div>
+      <Card className="w-full max-w-lg shadow-lg border-primary/10">
+        <CardHeader className="text-center space-y-2">
+          <CardTitle className="text-3xl font-bold tracking-tight">AI 面试陪练与复盘神器</CardTitle>
+          <CardDescription className="text-base">
+            随时随地的定制化模拟面试，以及基于 STAR 法则的深度复盘。
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div className="space-y-2">
+            <Label htmlFor="role" className="text-base font-semibold">目标岗位 <span className="text-destructive">*</span></Label>
+            <Input
+              id="role"
+              placeholder="例如：高级前端开发工程师 / AI 产品经理"
+              value={role}
+              onChange={(e) => setRole(e.target.value)}
+              className="h-12 text-base"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="resume" className="text-base font-semibold">核心简历亮点 (选填)</Label>
+            <Textarea
+              id="resume"
+              placeholder="一两句话描述你的核心优势，让 AI 的提问更有针对性。例如：精通 React 与 Next.js，有带领 5 人团队重构大型 SaaS 平台的经验。"
+              value={resume}
+              onChange={(e) => setResume(e.target.value)}
+              className="min-h-[120px] text-base resize-none"
+            />
+          </div>
+        </CardContent>
+        <CardFooter>
+          <Button 
+            onClick={handleStart} 
+            disabled={!role.trim()} 
+            className="w-full h-12 text-lg font-medium"
           >
-            Documentation
-          </a>
-        </div>
-      </main>
+            开始体验
+          </Button>
+        </CardFooter>
+      </Card>
     </div>
-  );
+  )
 }
